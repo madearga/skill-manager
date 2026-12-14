@@ -1,0 +1,21 @@
+[Unit]
+# Example unit for the auto-sync daemon. Copy it, do not enable it for a test
+# host: `skill-manager daemon run` in a terminal shows the same work.
+Description=Skill Manager auto-sync daemon
+Documentation=file:%h/.local/share/skill-manager/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# The daemon keeps one endpoint open and one watcher; it writes only its own state.
+ExecStart=%h/.cargo/bin/skill-manager daemon run --interval 60
+Restart=on-failure
+RestartSec=5
+# State stays private: the vault, the seed and every skill file are 0600/0700.
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target
